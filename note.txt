@@ -1,0 +1,24 @@
+1)新增支持同时开启模拟mic和数字mic; 统一模拟mic和数字mic配置代码；
+2)调整数据写卡;（当前默认每写满enc_out_ring_buff_size的90%后写卡；约70多kBytes；每次写耗时25ms左右 
+3)降噪和编码完成后开启降频
+
+
+测试命令格式
+
+aud_ns_recoder start test.aac Adual Dmono all vadn
+
+
+test.aac可以替换为 lc3或者wav， 对应3种编码格式
+Adual可以替换为 Amono, Amute;   分别表示开启2，1，0路模拟mic
+Dmono可以替换为 Ddual, Dmute;   分别表示开启2，1，0路数字mic
+
+all可以替换为ori, enc;    分别表示保存所有数据，原始数据，降噪数据
+vadn可以替换为vady;    分别表示关闭和开启vad;  开启vad后只保存语音数据，静音数据不写卡
+
+
+注意：
+1)当前没有考虑 Adual Ddual， 即同时开启4路的情况；
+2)aac格式最多只能保存2路数据；选all的时候只保存第一路mic数据；(aac库做了裁剪，最多支持2通道编码，多通道ram消耗较大)
+需要保存更多个通路时候可以用lc3或者wav
+3)aec库当前默认关闭了多mic指向性；多路数据只是混音在一起
+4)adc_gain_set(aud_ns_rcd_info->Aadc_ch);默认关闭了；我手头的板子模拟增益提高到0dB以上底噪会明显偏低；可以关注下其他板子开启模拟增益后是否有问题
